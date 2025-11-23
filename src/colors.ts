@@ -1,3 +1,5 @@
+import * as vscode from 'vscode';
+
 export interface WorkspaceColor {
   label: string;
   value: string;
@@ -6,34 +8,45 @@ export interface WorkspaceColor {
 
 export const WORKSPACE_COLORS: WorkspaceColor[] = [
   {
-    label: "$(circle-filled) Pizazz",
+    label: "Pizazz",
     value: "#FA9203"
   },
   {
-    label: "$(circle-filled) Trinidad",
+    label: "Trinidad",
     value: "#E14F08"
   },
   {
-    label: "$(circle-filled) Thunderbird",
+    label: "Thunderbird",
     value: "#B31A15"
   },
   {
-    label: "$(circle-filled) Rose Bud Cherry",
+    label: "Rose Bud Cherry",
     value: "#6D0E4E"
   },
   {
-    label: "$(circle-filled) Jacarta",
+    label: "Jacarta",
     value: "#462969"
   },
   {
-    label: "$(circle-filled) Victoria",
+    label: "Victoria",
     value: "#4A4F9E"
   },
   {
-    label: "$(circle-filled) Steel Blue",
+    label: "Steel Blue",
     value: "#4F7ABB"
+  },
+  {
+    label: "Emerald",
+    value: "#50C878"
   }
 ];
+
+export function getWorkspaceColors(): WorkspaceColor[] {
+  const config = vscode.workspace.getConfiguration('chromabar');
+  const customColors = config.get<WorkspaceColor[]>('customColors') || [];
+  
+  return [...WORKSPACE_COLORS, ...customColors];
+}
 
 export function darkenColor(hex: string, percent: number): string {
   const num = parseInt(hex.replace("#", ""), 16);

@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { ColorManager } from './colorManager';
 import { StatusBarManager } from './statusBarItem';
-import { WORKSPACE_COLORS } from './colors';
+import { getWorkspaceColors } from './colors';
 
 let colorManager: ColorManager;
 let statusBarManager: StatusBarManager;
@@ -27,17 +27,26 @@ export function activate(context: vscode.ExtensionContext) {
     'chromabar.selectColor',
     async () => {
       const currentColor = colorManager.getCurrentColor();
+      const allColors = getWorkspaceColors();
       
       // Create quick pick items
-      const items: vscode.QuickPickItem[] = WORKSPACE_COLORS.map(color => ({
-        label: color.label,
-        description: color.value,
-        picked: currentColor === color.value
-      }));
+      const items: vscode.QuickPickItem[] = allColors.map(color => {
+        // Create a colored dot icon
+        const svg = `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="6" fill="${color.value}"/></svg>`;
+        const iconPath = vscode.Uri.parse(`data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`);
+        
+        return {
+          label: color.label.replace('$(circle-filled) ', ''),
+          description: color.value,
+          picked: currentColor === color.value,
+          iconPath
+        };
+      });
       
       // Add reset option at the end
       items.push({
-        label: '$(clear-all) Reset Colors'
+        label: 'Reset Colors',
+        iconPath: new vscode.ThemeIcon('clear-all')
       });
       
       const selected = await vscode.window.showQuickPick(items, {
@@ -46,12 +55,12 @@ export function activate(context: vscode.ExtensionContext) {
       });
       
       if (selected) {
-        if (selected.label.includes('Reset')) {
+        if (selected.label === 'Reset Colors') {
           await colorManager.resetColors();
           statusBarManager.updateStatusBar();
         } else {
-          const selectedColor = WORKSPACE_COLORS.find(
-            c => c.label === selected.label
+          const selectedColor = allColors.find(
+            c => c.label === selected.label || c.label === `$(circle-filled) ${selected.label}`
           );
           if (selectedColor) {
             await colorManager.applyColor(selectedColor.value);
